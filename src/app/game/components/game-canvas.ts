@@ -98,18 +98,17 @@ export class GameCanvas {
     if (!ctx) {
       return;
     }
-    let view = { width: 0, height: 0 };
+    let view = { width: 0, height: 0, dpr: 1 };
     const resize = (): void => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      if (width === 0 || (width === view.width && height === view.height)) {
+      if (width === 0 || (width === view.width && height === view.height && dpr === view.dpr)) {
         return;
       }
-      view = { width, height };
+      view = { width, height, dpr };
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -122,6 +121,10 @@ export class GameCanvas {
       last = now;
       this.store.frame(dt);
       if (view.width > 0) {
+        // La escala se aplica en cada frame: asignar canvas.width/height
+        // reinicia el estado del contexto y perdería la transformación,
+        // dibujando el tablero a mitad de tamaño en pantallas con DPR > 1.
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
         drawGame(ctx, this.store.gameState, view.width, view.height, now / 1000);
       }
       raf = requestAnimationFrame(tick);
