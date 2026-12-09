@@ -1,0 +1,17 @@
+/* Estilos globales mínimos: cada componente lleva los suyos (encapsulación por defecto). */
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: #03040f;
+  color: #f5f7ff;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}

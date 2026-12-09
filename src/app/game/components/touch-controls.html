@@ -1,0 +1,24 @@
+<div class="dpad" role="group" aria-label="Controles de dirección">
+  <button type="button" class="up" aria-label="Mover arriba" (pointerdown)="press('up', $event)">
+    ↑
+  </button>
+  <button
+    type="button"
+    class="left"
+    aria-label="Mover a la izquierda"
+    (pointerdown)="press('left', $event)"
+  >
+    ←
+  </button>
+  <button
+    type="button"
+    class="right"
+    aria-label="Mover a la derecha"
+    (pointerdown)="press('right', $event)"
+  >
+    →
+  </button>
+  <button type="button" class="down" aria-label="Mover abajo" (pointerdown)="press('down', $event)">
+    ↓
+  </button>
+</div>

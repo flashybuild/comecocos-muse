@@ -1,0 +1,147 @@
+.page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+header {
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  color: #ffe600;
+  font-size: 2.2rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 18px rgba(255, 230, 0, 0.35);
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: #aab6ff;
+  font-size: 0.9rem;
+}
+
+.board {
+  position: relative;
+  border: 1px solid rgba(77, 107, 255, 0.55);
+  border-radius: 0.9rem;
+  padding: 0.4rem;
+  background: rgba(8, 10, 36, 0.8);
+  box-shadow: 0 0 32px rgba(47, 75, 255, 0.25);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: rgba(3, 4, 20, 0.55);
+  border-radius: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.overlay-title {
+  margin: 0;
+  color: #ffe600;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.overlay-text {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+button {
+  border: 1px solid rgba(77, 107, 255, 0.8);
+  border-radius: 999px;
+  background: rgba(16, 22, 64, 0.8);
+  color: #ffffff;
+  padding: 0.55rem 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.primary {
+  background: #ffe600;
+  border-color: #ffe600;
+  color: #1a1a00;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffe600;
+  outline-offset: 2px;
+}
+
+.help {
+  color: #dfe4ff;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.help h2 {
+  color: #ffffff;
+  font-size: 1.05rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.help ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.ghosts {
+  list-style: none;
+  padding-left: 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50% 50% 20% 20%;
+  margin-right: 0.45rem;
+}
+
+.blinky {
+  background: #ff2b2b;
+}
+
+.pinky {
+  background: #ff9de2;
+}
+
+.inky {
+  background: #00e5ff;
+}
+
+.clyde {
+  background: #ffb347;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,69 @@
+<main class="page">
+  <header>
+    <h1>Comecocos</h1>
+    <p class="subtitle">Angular 22 · signals · canvas · fantasmas con personalidad</p>
+  </header>
+
+  <app-hud [hud]="store.hud()" />
+
+  <section class="board" aria-label="Juego">
+    <app-game-canvas />
+    @if (overlay(); as overlay) {
+      <div class="overlay">
+        <p class="overlay-title">{{ overlay.title }}</p>
+        <p class="overlay-text">{{ overlay.text }}</p>
+      </div>
+    }
+  </section>
+
+  <p class="sr-only" aria-live="polite">{{ statusMessage() }}</p>
+
+  <div class="actions">
+    <button type="button" class="primary" (click)="store.togglePause()">
+      {{ primaryLabel() }}
+    </button>
+    <button type="button" (click)="store.start()">Reiniciar</button>
+    <button type="button" [attr.aria-pressed]="!store.muted()" (click)="store.toggleMute()">
+      Sonido: {{ store.muted() ? 'no' : 'sí' }}
+    </button>
+  </div>
+
+  <app-touch-controls (direction)="onDirection($event)" />
+
+  <section class="help" aria-label="Cómo jugar">
+    <h2>Cómo jugar</h2>
+    <ul>
+      <li>
+        <strong>Flechas o WASD</strong> para moverte; en el móvil, desliza sobre el tablero o usa
+        los botones.
+      </li>
+      <li>
+        <strong>P</strong> pausa, <strong>M</strong> sonido, <strong>Enter</strong> empieza o
+        reanuda.
+      </li>
+      <li>
+        Los puntos de energía vuelven comestibles a los fantasmas: 200, 400, 800 y 1600 en racha.
+      </li>
+      <li>La fruta aparece bajo la casa tras 60 y 130 puntos. Vida extra a los 10.000.</li>
+    </ul>
+    <h2>Los fantasmas</h2>
+    <ul class="ghosts">
+      <li>
+        <span class="dot blinky" aria-hidden="true"></span><strong>Blinky</strong> te persigue
+        directamente.
+      </li>
+      <li>
+        <span class="dot pinky" aria-hidden="true"></span><strong>Pinky</strong> embosca 4 casillas
+        por delante de ti.
+      </li>
+      <li>
+        <span class="dot inky" aria-hidden="true"></span><strong>Inky</strong> flanquea usando la
+        posición de Blinky.
+      </li>
+      <li>
+        <span class="dot clyde" aria-hidden="true"></span><strong>Clyde</strong> persigue de lejos y
+        se retira de cerca.
+      </li>
+    </ul>
+  </section>
+</main>

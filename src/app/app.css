@@ -1,0 +1,6 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, rgba(47, 75, 255, 0.22), transparent 60%), #03040f;
+}

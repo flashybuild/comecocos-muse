@@ -1,0 +1,48 @@
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 3.5rem);
+  grid-template-rows: repeat(3, 3.5rem);
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+button {
+  border: 1px solid rgba(77, 107, 255, 0.7);
+  border-radius: 0.9rem;
+  background: rgba(16, 22, 64, 0.75);
+  color: #ffffff;
+  font-size: 1.4rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:active {
+  background: #2438ff;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffe600;
+  outline-offset: 2px;
+}
+
+.up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.down {
+  grid-column: 2;
+  grid-row: 3;
+}
