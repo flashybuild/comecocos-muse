@@ -36,13 +36,17 @@ export interface BotDecision {
   readonly dangerTiles: readonly Vec[];
 }
 
-/** Margen de seguridad: una casilla es peligrosa si el fantasma llega
- *  como mucho esta cantidad de casillas después que el comecocos. */
-const SAFETY_MARGIN = 1;
+/** Margen de seguridad (estrategia de supervivencia): una casilla es
+ *  peligrosa si el fantasma llega como mucho esta cantidad de casillas
+ *  después que el comecocos. Amplio a propósito: sobrevivir manda. */
+const SAFETY_MARGIN = 2;
 /** Radio (en casillas BFS) del peligro que se pinta en el overlay. */
 const DANGER_RADIUS = 3;
 /** Segundos de margen para cazar un fantasma asustado antes de que se acabe. */
-const HUNT_TIME_MARGIN = 0.7;
+const HUNT_TIME_MARGIN = 1.5;
+/** Distancia máxima (casillas) para cazar un fantasma asustado: solo si
+ *  está muy cerca y es seguro; nada de persecuciones arriesgadas. */
+const HUNT_MAX_DISTANCE = 5;
 
 interface BfsResult {
   readonly dist: Map<string, number>;
@@ -186,8 +190,12 @@ export function decideBot(state: GameState): BotDecision {
 
   for (const prey of preyTiles) {
     const dist = safeBfs.dist.get(tileKey(prey.x, prey.y));
-    if (dist !== undefined && dist / pacSpeedTiles < frightenedRemaining - HUNT_TIME_MARGIN) {
-      candidates.push({ tile: prey, score: dist * 0.35 });
+    if (
+      dist !== undefined &&
+      dist <= HUNT_MAX_DISTANCE &&
+      dist / pacSpeedTiles < frightenedRemaining - HUNT_TIME_MARGIN
+    ) {
+      candidates.push({ tile: prey, score: dist * 0.2 });
     }
   }
   if (state.fruit !== null) {
@@ -213,8 +221,21 @@ export function decideBot(state: GameState): BotDecision {
   }
 
   if (candidates.length > 0) {
-    candidates.sort((a, b) => a.score - b.score);
-    const target = candidates[0].tile;
+    // Penalización por riesgo: las rutas que pasan cerca de un fantasma
+    // pierden frente a rutas tranquilas aunque el objetivo esté más lejos.
+    const scored = candidates.map((candidate) => {
+      const path = reconstructPath(safeBfs.parent, pacTile, candidate.tile);
+      let minGhost = Number.POSITIVE_INFINITY;
+      for (const step of path) {
+        minGhost = Math.min(minGhost, ghostDist.get(tileKey(step.x, step.y)) ?? 99);
+      }
+      const riskPenalty = minGhost <= 3 ? (3 - minGhost) * 3 : 0;
+      const exits = neighbors(candidate.tile).length;
+      const exitBonus = exits >= 3 ? -0.25 : exits <= 1 ? 1.5 : 0;
+      return { tile: candidate.tile, score: candidate.score + riskPenalty + exitBonus };
+    });
+    scored.sort((a, b) => a.score - b.score);
+    const target = scored[0].tile;
     const path = reconstructPath(safeBfs.parent, pacTile, target);
     const direction =
       path.length > 0 ? directionToward(pacTile, path[0]) : state.pac.dir;

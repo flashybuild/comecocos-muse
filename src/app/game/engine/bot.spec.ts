@@ -76,6 +76,18 @@ describe('decideBot', () => {
     expect(decision.target).not.toEqual({ x: 11, y: 16 });
   });
 
+  it('en modo supervivencia no caza un fantasma asustado lejano', () => {
+    const state = playingState();
+    state.pac.pos = { x: 9, y: 16 };
+    state.levelTime = 10;
+    state.frightenedUntil = 16;
+    const blinky = ghost(state, 'blinky');
+    blinky.pos = { x: 1, y: 16 };
+    blinky.mode = 'frightened';
+    const decision = decideBot(state);
+    expect(decision.target).not.toEqual({ x: 1, y: 16 });
+  });
+
   it('la ruta empieza en una casilla vecina transitable y llega al objetivo', () => {
     const state = playingState();
     const decision = decideBot(state);
