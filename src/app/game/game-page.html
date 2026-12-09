@@ -26,7 +26,17 @@
     <button type="button" [attr.aria-pressed]="!store.muted()" (click)="store.toggleMute()">
       Sonido: {{ store.muted() ? 'no' : 'sí' }}
     </button>
+    <button type="button" [attr.aria-pressed]="store.botEnabled()" (click)="store.toggleBot()">
+      Piloto automático: {{ store.botEnabled() ? 'sí' : 'no' }}
+    </button>
   </div>
+
+  @if (store.botEnabled()) {
+    <p class="bot-status" role="status">
+      Piloto automático activo · decisión en {{ store.botDecisionMs() }} ms · pulsa B o una
+      flecha para retomar el control
+    </p>
+  }
 
   <app-touch-controls (direction)="onDirection($event)" />
 
@@ -40,6 +50,11 @@
       <li>
         <strong>P</strong> pausa, <strong>M</strong> sonido, <strong>Enter</strong> empieza o
         reanuda.
+      </li>
+      <li>
+        <strong>B</strong> activa el piloto automático (modo depuración): un bot lee el estado
+        del motor en cada fotograma, dibuja su ruta y las zonas de peligro, y decide en
+        milisegundos. Cualquier flecha te devuelve el control.
       </li>
       <li>
         Los puntos de energía vuelven comestibles a los fantasmas: 200, 400, 800 y 1600 en racha.

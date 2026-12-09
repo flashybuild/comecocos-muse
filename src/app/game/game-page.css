@@ -145,3 +145,11 @@ button:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.bot-status {
+  margin: 0.5rem 0 0;
+  color: #7df9ff;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  text-align: center;
+}

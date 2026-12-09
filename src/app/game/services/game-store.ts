@@ -1,5 +1,6 @@
 import { Service, inject, signal } from '@angular/core';
 
+import { decideBot, type BotDecision } from '../engine/bot';
 import { createGame, setDirection, startGame, step, togglePause } from '../engine/engine';
 import type { Direction, GameState, HudState } from '../models/game.models';
 import { SoundService } from './sound';
@@ -21,10 +22,28 @@ export class GameStore {
   readonly started = signal(false);
   readonly muted = this.sound.muted;
   readonly hud = signal<HudState>(this.snapshot(readHighScore()));
+  /** Piloto automático (modo depuración): el bot decide dentro del navegador. */
+  readonly botEnabled = signal(false);
+  /** Tiempo de la última decisión del bot, en milisegundos. */
+  readonly botDecisionMs = signal(0);
+
+  private lastBotDecision: BotDecision | null = null;
 
   /** Estado completo para el renderizador (solo lectura). */
   get gameState(): GameState {
     return this.state;
+  }
+
+  /** Última decisión del bot para el overlay de depuración. */
+  get botDebug(): BotDecision | null {
+    return this.botEnabled() ? this.lastBotDecision : null;
+  }
+
+  toggleBot(): void {
+    this.botEnabled.update((value) => !value);
+    if (!this.botEnabled()) {
+      this.lastBotDecision = null;
+    }
   }
 
   start(): void {
@@ -52,6 +71,10 @@ export class GameStore {
 
   setDirection(dir: Direction): void {
     this.sound.unlock();
+    // Entrada manual: el jugador retoma el control y el piloto se apaga.
+    if (this.botEnabled()) {
+      this.toggleBot();
+    }
     setDirection(this.state, dir);
   }
 
@@ -63,6 +86,17 @@ export class GameStore {
   frame(dt: number): void {
     if (!this.started()) {
       return;
+    }
+    if (this.botEnabled() && this.state.status === 'playing') {
+      const startedAt = performance.now();
+      const decision = decideBot(this.state);
+      const elapsed = performance.now() - startedAt;
+      this.lastBotDecision = decision;
+      setDirection(this.state, decision.direction);
+      const rounded = Math.round(elapsed * 100) / 100;
+      if (rounded !== this.botDecisionMs()) {
+        this.botDecisionMs.set(rounded);
+      }
     }
     step(this.state, dt);
     for (const event of this.state.events) {

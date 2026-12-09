@@ -58,6 +58,8 @@ export class GameCanvas {
     }
     if (event.key === 'p' || event.key === 'P' || event.key === 'Escape') {
       this.store.togglePause();
+    } else if (event.key === 'b' || event.key === 'B') {
+      this.store.toggleBot();
     } else if (event.key === 'm' || event.key === 'M') {
       this.store.toggleMute();
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -125,7 +127,15 @@ export class GameCanvas {
         // reinicia el estado del contexto y perdería la transformación,
         // dibujando el tablero a mitad de tamaño en pantallas con DPR > 1.
         ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-        drawGame(ctx, this.store.gameState, view.width, view.height, now / 1000);
+        drawGame(
+          ctx,
+          this.store.gameState,
+          view.width,
+          view.height,
+          now / 1000,
+          this.store.botDebug,
+          this.store.botDecisionMs(),
+        );
       }
       raf = requestAnimationFrame(tick);
     };

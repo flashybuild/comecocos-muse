@@ -1,3 +1,4 @@
+import type { BotDecision } from '../engine/bot';
 import { DEATH_TIME } from '../engine/engine';
 import { COLS, DOOR_TILE, FRUIT_TILE, MAZE_ROWS, ROWS, tileAt } from '../engine/maze';
 import {
@@ -34,12 +35,17 @@ export function drawGame(
   width: number,
   height: number,
   nowSeconds: number,
+  botDebug: BotDecision | null = null,
+  botDecisionMs = 0,
 ): void {
   const tile = width / COLS;
   ctx.fillStyle = '#050514';
   ctx.fillRect(0, 0, width, height);
   drawMaze(ctx, tile);
   drawPellets(ctx, state, tile, nowSeconds);
+  if (botDebug !== null) {
+    drawBotDebug(ctx, state, botDebug, tile, botDecisionMs);
+  }
   if (state.fruit !== null) {
     drawFruit(ctx, tile, state, nowSeconds);
   }
@@ -52,6 +58,46 @@ export function drawGame(
 
 function center(tile: number, x: number, y: number): { cx: number; cy: number } {
   return { cx: (x + 0.5) * tile, cy: (y + 0.5) * tile };
+}
+
+/** Overlay del piloto automático: peligro, ruta elegida, objetivo y coste. */
+function drawBotDebug(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  debug: BotDecision,
+  tile: number,
+  decisionMs: number,
+): void {
+  ctx.fillStyle = 'rgba(255, 43, 43, 0.20)';
+  for (const danger of debug.dangerTiles) {
+    ctx.fillRect(danger.x * tile, danger.y * tile, tile, tile);
+  }
+  if (debug.path.length > 0) {
+    ctx.strokeStyle = 'rgba(125, 249, 255, 0.9)';
+    ctx.lineWidth = tile * 0.12;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    const start = center(tile, state.pac.pos.x, state.pac.pos.y);
+    ctx.moveTo(start.cx, start.cy);
+    for (const step of debug.path) {
+      const point = center(tile, step.x, step.y);
+      ctx.lineTo(point.cx, point.cy);
+    }
+    ctx.stroke();
+  }
+  if (debug.target !== null) {
+    const target = center(tile, debug.target.x, debug.target.y);
+    ctx.strokeStyle = '#7df9ff';
+    ctx.lineWidth = tile * 0.09;
+    ctx.beginPath();
+    ctx.arc(target.cx, target.cy, tile * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.font = `700 ${Math.round(tile * 0.4)}px ui-monospace, monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#7df9ff';
+  ctx.fillText(`BOT ${decisionMs.toFixed(2)} ms`, tile * 0.3, tile * 0.62);
 }
 
 function drawMaze(ctx: CanvasRenderingContext2D, tile: number): void {
