@@ -297,7 +297,7 @@ function moveEntity(
   speed: number,
   dt: number,
   decide: (tile: Vec, dir: Direction) => Direction,
-  options: WalkOptions = {},
+  options: WalkOptions & { readonly stopAt?: Vec } = {},
 ): MoveResult {
   let pos = snapToCenter(startPos);
   let dir = startDir;
@@ -306,9 +306,15 @@ function moveEntity(
   while (remaining > EPSILON) {
     if (isAtCenter(pos)) {
       pos = snapToCenter(pos);
-      dir = decide(tileOf(pos), dir);
-      const vec = DIRECTION_VECTORS[dir];
       const tile = tileOf(pos);
+      // Parada en la casilla objetivo: sin esto, la entidad la atravesaría
+      // a mitad de frame y la llegada nunca se registraría (ojos que
+      // orbitan la casa sin revivir).
+      if (options.stopAt && tile.x === options.stopAt.x && tile.y === options.stopAt.y) {
+        break;
+      }
+      dir = decide(tile, dir);
+      const vec = DIRECTION_VECTORS[dir];
       if (!isWalkable(tile.x + vec.x, tile.y + vec.y, options)) {
         break;
       }
@@ -471,8 +477,13 @@ function moveGhost(state: GameState, ghost: Ghost, dt: number, rng: () => number
         ghost.mode = 'entering';
         return;
       }
-      const result = moveEntity(ghost.pos, ghost.dir, ghostSpeedFor(state, ghost), dt, () =>
-        chooseGhostDirection(ghost, DOOR_FRONT, rng),
+      const result = moveEntity(
+        ghost.pos,
+        ghost.dir,
+        ghostSpeedFor(state, ghost),
+        dt,
+        () => chooseGhostDirection(ghost, DOOR_FRONT, rng),
+        { stopAt: DOOR_FRONT },
       );
       ghost.pos = result.pos;
       ghost.dir = result.dir;

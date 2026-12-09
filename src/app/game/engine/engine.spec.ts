@@ -160,6 +160,30 @@ describe('puntos de energía y fantasmas asustados', () => {
     step(state, 0.6);
     expect(blinky.mode).toBe('exiting');
   });
+
+  it('los ojos que llegan a la puerta a mitad de frame entran y reviven', () => {
+    const state = playingState();
+    state.pellets = new Set(['1,1', '17,1']);
+    state.powerPellets.clear();
+    // Los demás fantasmas se quedan como ojos dentro de la casa (sin salidas
+    // transitables se quedan quietos): si salieran podrían atrapar al
+    // comecocos y el reinicio de posiciones falsearía la prueba.
+    for (const ghost of state.ghosts.slice(1)) {
+      ghost.mode = 'eyes';
+    }
+    const blinky = state.ghosts[0];
+    blinky.mode = 'eyes';
+    blinky.pos = { x: 7, y: 8 };
+    blinky.dir = 'right';
+    // A velocidad real de juego (60 fps) los ojos cruzan el centro de la
+    // puerta a mitad de frame: deben detenerse ahí y entrar a la primera,
+    // no orbitar la casa hasta que un frame acabe justo en el centro.
+    // Llegar a la puerta lleva ~0,2 s; en 1 s ya deben estar entrando.
+    for (let frame = 0; frame < 60; frame += 1) {
+      step(state, 1 / 60, () => 0);
+    }
+    expect(['entering', 'exiting', 'scatter', 'chase']).toContain(blinky.mode);
+  });
 });
 
 describe('objetivos de persecución', () => {
