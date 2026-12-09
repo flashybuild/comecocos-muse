@@ -8,6 +8,16 @@ modos de dispersión/persecución con el horario original, modo asustado con rac
 200/400/800/1600, fruta bonus, vida extra a los 10.000 puntos y niveles que
 aceleran el juego.
 
+## Capturas
+
+![Pantalla inicial del juego](docs/screenshots/inicio.png)
+
+![Partida en curso](docs/screenshots/partida.png)
+
+![Fantasmas asustados tras comer un punto de energía](docs/screenshots/asustados.png)
+
+![Vista móvil con controles táctiles](docs/screenshots/movil.png)
+
 ## Arrancar
 
 ```bash
@@ -49,7 +59,7 @@ src/app/
     ├── engine/
     │   ├── maze.ts            Laberinto como texto, casillas, salidas y objetivos
     │   ├── engine.ts          Motor: movimiento, IA, puntuación, niveles
-    │   └── engine.spec.ts     20 tests del motor (Vitest)
+    │   └── engine.spec.ts     21 tests del motor (Vitest)
     ├── services/
     │   ├── game-store.ts      Puente motor ↔ signals (HUD y récord)
     │   └── sound.ts           Efectos con WebAudio, sin ficheros de audio
