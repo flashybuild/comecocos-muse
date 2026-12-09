@@ -27,6 +27,11 @@ h1 {
 
 .board {
   position: relative;
+  /* El tablero nunca debe superar el alto visible: su ancho se limita
+     también por la altura de la ventana (proporción 19/22), para que se
+     vea entero sin recortes en pantallas bajas. */
+  width: min(100%, calc((100dvh - 270px) * 19 / 22));
+  margin-inline: auto;
   border: 1px solid rgba(77, 107, 255, 0.55);
   border-radius: 0.9rem;
   padding: 0.4rem;
